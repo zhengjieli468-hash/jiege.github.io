@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邯郸风景</title>
+	<link rel="icon" href="img/ico.png" type="image/png">
+    <style>
+		@font-face {
+			font-family: 'CustomFont';
+			src: url(FONT/AlimamaDaoLiTi.ttf);
+            font-display: swap;
+		}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "CustomFont", "Microsoft YaHei", Arial, sans-serif;
+            background-color: #f5f5f0;
+            color: #333;
+            line-height: 1.7;
+            transition: background-color 0.4s ease;
+        }
+        header {
+            width: 100%;
+            height: 320px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-align: center;
+        }
+        .header-carousel {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .header-inner {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s ease;
+        }
+        .header-item {
+            flex: 0 0 100%;
+            height: 100%;
+        }
+        .header-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* 头部文字遮罩 */
+        .header-text {
+            position: relative;
+            z-index: 10;
+            background: rgba(0,0,0,0.35);
+            padding: 20px 40px;
+            border-radius: 8px;
+        }
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 10;
+        }
+        header p {
+            font-size: 18px;
+        }
+        /* 轮播左右按钮 */
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.3);
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .prev-btn { left: 15px; }
+        .next-btn { right: 15px; }
+        .carousel-btn:hover {
+            background: rgba(255,255,255,0.6);
+        }
+        /* 轮播底部圆点 */
+        .header-indicators {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            cursor: pointer;
+        }
+        .dot.active {
+            background: #fff;
+        }
+
+        /* 导航栏布局：左右固定，中间菜单绝对居中 */
+        nav {
+            background-color: #e9c46a;
+            padding: 12px 20px;
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 0;
+        }
+        /* 左侧色块区域 靠左 */
+        .quick-color-group{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            z-index: 2;
+        }
+        .quick-color{
+            width:24px;
+            height:24px;
+            border-radius:4px;
+            border:1px solid #999;
+            cursor:pointer;
+        }
+        /* 中间导航菜单 绝对居中 */
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap:15px;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 99;
+        }
+        nav > ul > li {
+            display: inline-block;
+            position: relative;
+        }
+        nav a {
+            color: #264653;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 17px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            transition: background 0.3s;
+            display: block;
+        }
+        nav a:hover {
+            background-color: #f4a261;
+            color: #fff;
+        }
+        /* 下拉菜单样式 */
+        .submenu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 130px;
+            background: #fff;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            border-radius: 6px;
+            overflow: hidden;
+            display: none;
+        }
+        .submenu li {
+            list-style: none;
+        }
+        .submenu a {
+            padding: 8px 12px;
+            border-radius: 0;
+        }
+        .submenu a:hover {
+            background: #e9c46a;
+            color: #264653;
+        }
+        /* 鼠标悬浮显示下拉 */
+        nav > ul > li:hover .submenu {
+            display: block;
+        }
+        /* 右侧实时时间+用户名 靠右 */
+        .nav-right-box{
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-left: auto;
+            z-index: 2;
+        }
+        .time-box {
+            color: #264653;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        .user-name {
+            color: #264653;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        #logoutBtn {
+            border: none;
+            background: #e9c46a;
+            color:#264653;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        #logoutBtn:hover{
+            background:#f4a261;
+            color:#fff;
+        }
+        /* 移动端导航适配 */
+        @media (max-width: 768px) {
+            header {
+                height: 200px;
+            }
+            header h1 {
+                font-size: 24px;
+            }
+            nav{
+                flex-direction:column;
+                gap:10px;
+            }
+            nav ul{
+                position: static;
+                transform: none;
+                flex-direction:column;
+                text-align:center;
+                margin:8px 0;
+            }
+            .submenu {
+                position: static;
+                width: 100%;
+                box-shadow: none;
+                background: #f8f8f8;
+            }
+            .quick-color-group{
+                margin:0 auto;
+            }
+            .nav-right-box{
+                flex-direction:column;
+                margin:0 auto;
+            }
+        }
+        /* 主内容容器 */
+        .A {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+        /* 板块标题 */
+        .B {
+            text-align: center;
+            font-size: 22px;
+            color: #264653;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+        /* 景点卡片容器 */
+        .C {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        /* 景点卡片 */
+        .D {
+            background-color: white;
+            width: 280px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: box-shadow 0.3s;
+        }
+        .D:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .D img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .D:hover img {
+            transform: scale(1.1);
+        }
+        .D h3 {
+            font-size: 18px;
+            color: #264653;
+            padding: 12px 15px 5px;
+        }
+        .D p {
+            font-size: 14px;
+            color: #666;
+            padding: 8px 15px 20px;
+        }
+        .E {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .E p {
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        /* 音乐播放器样式 */
+        .music-box{
+            width: 90%;
+            max-width: 1000px;
+            margin: 40px auto 0;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap:15px;
+        }
+        .music-box h4{
+            color:#264653;
+            min-width: 100px;
+        }
+        .music-btn{
+            border: none;
+            background: #e9c46a;
+            color:#264653;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .music-btn:hover{
+            background:#f4a261;
+            color:#fff;
+        }
+        #progress{
+            flex:1;
+            height:6px;
+            cursor:pointer;
+        }
+        .time-text{
+            font-size:14px;
+            color:#555;
+        }
+        .volume{
+            width:80px;
+        }
+        footer {
+            background-color: #264653;
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: 40px;
+        }
+        @media (max-width: 768px) {
+            .D {
+                width: 100%;
+            }
+            .music-box{
+                flex-direction:column;
+                text-align:center;
+            }
+        }
+		.mouse{
+				  height: 50px;
+				  width: 100px;
+		}
+		#push{
+		  position: absolute;
+		  top: 2px;
+				width: 30px;
+				height: 30px;
+		}
+    </style>
+</head>
+<body>
+    <!-- header内置头部轮播 -->
+    <header>
+        <div class="header-carousel">
+            <div class="header-inner">
+                <div class="header-item">
+                    <img src="img/BG0.png" alt="广府古城">
+                </div>
+                <div class="header-item">
+                    <img src="img/BJ.jpg" alt="京娘湖">
+                </div>
+				<div class="header-item">
+				    <img src="img/BG1.png">
+				</div>
+            </div>
+            <button class="carousel-btn prev-btn">&lt;</button>
+            <button class="carousel-btn next-btn">&gt;</button>
+            <div class="header-indicators">
+                <div class="dot active" data-index="0"></div>
+                <div class="dot" data-index="1"></div>
+                <div class="dot" data-index="2"></div>
+            </div>
+        </div>
+        <!-- 头部文字叠加在轮播上 -->
+        <div class="header-text">
+            <h1>邯郸风景</h1>
+            <p>千年古都，山水邯郸</p>
+        </div>
+    </header>
+
+    <nav>
+        <!-- 左侧快捷预设色块 -->
+        <div class="quick-color-group">
+            <div class="quick-color" style="background:#f5f5f0" data-color="#f5f5f0" title="默认底色"></div>
+            <div class="quick-color" style="background:#fff8e8" data-color="#fff8e8" title="暖米黄"></div>
+            <div class="quick-color" style="background:#e8f4f8" data-color="#e8f4f8" title="浅天蓝"></div>
+            <div class="quick-color" style="background:#f8e8ef" data-color="#f8e8ef" title="浅粉紫"></div>
+            <div class="quick-color" style="background:#f0f8e8" data-color="#f0f8e8" title="浅嫩绿"></div>
+        </div>
+
+        <!-- 中间导航菜单（带下拉子菜单） -->
+        <ul>
+            <li>
+                <a href="#">首页 ▾</a>
+                <!-- 首页下拉栏 -->
+                <ul class="submenu">
+                    <li><a href="#scenic">景点介绍</a></li>
+                    <li><a href="#intro">城市简介</a></li>
+                    <li><a href="#music">背景音乐</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="YM/MS.html">特色美食 ▾</a>
+                <!-- 美食下拉栏 -->
+                <ul class="submenu">
+                    <li><a href="YM/MS.html#snack">特色小吃</a></li>
+                    <li><a href="YM/MS.html#dish">经典菜肴</a></li>
+                    <li><a href="YM/MS.html#shop">美食店铺</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="YM/pakg1.html">登录 ▾</a>
+                <!-- 登录下拉栏 -->
+                <ul class="submenu">
+                    <li><a href="YM/pakg1.html">用户登录</a></li>
+                    <li><a href="https://fengtiezheng.online/YM/pakg1.html">注册账号</a></li>
+                </ul>
+            </li>
+        </ul>
+
+        <!-- 右侧：时间 + 登录用户名 + 退出按钮 -->
+        <div class="nav-right-box">
+            <div class="time-box" id="showTime"></div>
+            <div class="user-name" id="loginUserName"></div>
+            <button id="logoutBtn">退出</button>
+        </div>
+    </nav>
+
+
+    <div class="A" >
+        <h2 class="B" id="scenic">邯郸著名景点</h2>
+        <div class="C">
+            <div class="D">
+                <img src="img/丛台公园.jpg" alt="丛台公园">
+                <h3>丛台公园</h3>
+                <p>邯郸的象征，战国时期赵武灵王所建，是观看军事演练和歌舞的场所。园内古建筑错落，湖水清澈，是邯郸人休闲的好去处。</p>
+            </div>
+            <div class="D">
+                <img src="img/娲皇宫.jpg" alt="娲皇宫">
+                <h3>娲皇宫</h3>
+                <p>位于涉县的太行山上，是中国最大的女娲祭祀地，建筑依山而建，素有"活楼吊庙"之称，自然风光和人文景观兼备。</p>
+            </div>
+            <div class="D">
+                <img src="img/广府古城.jpg" alt="广府古城">
+                <h3>广府古城</h3>
+                <p>北方唯一的旱地水城，距今2600多年历史。古城墙保存完好，城外有万亩荷塘，是太极拳的发源地之一。</p>
+            </div>
+            <div class="D">
+                <img src="img/京娘湖.jpg" alt="京娘湖">
+                <h3>京娘湖</h3>
+                <p>位于武安市，因赵匡胤千里送京娘的故事得名。湖水清澈，群山环绕，有"太行三峡"的美誉，是避暑游玩的好地方。</p>
+            </div>
+        </div>
+        <h2 class="B" id="intro">邯郸简介</h2>
+        <div class="E">
+            <p>邯郸位于河北省南部，是一座有着3100多年建城史的国家历史文化名城。这里是战国时期赵国的都城，留下了无数历史故事和文化遗迹。</p>
+            <p>邯郸不仅有深厚的历史底蕴，还有秀美的自然风光。太行山的雄伟、漳河的清澈、古城的静谧，构成了独特的邯郸风景。</p>
+            <p>来到邯郸，你可以漫步千年古城，探访历史遗迹，也可以走进太行山水，感受大自然的壮美，体验不一样的古都风情。</p>
+        </div>
+    </div>
+	<div class="mouse">
+		<img src="./img/mouse.gif" alt="" id="push">
+	</div>  
+
+    <!-- 音乐播放器区域 -->
+    <div class="music-box" id="music">
+        <h4>古风背景音乐</h4>
+        <button class="music-btn" id="prev">上一曲</button>
+        <button class="music-btn" id="playBtn">播放</button>
+        <button class="music-btn" id="next">下一曲</button>
+        <input type="range" id="progress" min="0" max="100" value="0">
+        <span class="time-text" id="currentTime">00:00</span>
+        <span class="time-text">/</span>
+        <span class="time-text" id="totalTime">00:00</span>
+        <input type="range" class="volume" id="volume" min="0" max="100" value="60">
+    </div>
+    <!-- 音频标签，替换src为你的音乐文件路径 -->
+    <audio id="audio" loop="false">
+        <source src="music/游京dj.mp3" type="audio/mpeg">
+    
+
+    <footer>
+        <p>邯郸风景 &copy; 2026</p>
+    </footer>
+
+    <script>
+        // 实时时间
+        function getNowTime() {
+            let now = new Date();
+            let year = now.getFullYear();
+            let month = now.getMonth() + 1;
+            let day = now.getDate();
+            let weekArr = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+            let week = weekArr[now.getDay()];
+            function addZero(num) {
+                return num < 10 ? "0" + num : num;
+            }
+            let h = addZero(now.getHours());
+            let m = addZero(now.getMinutes());
+            let s = addZero(now.getSeconds());
+            let timeStr = `${year}年${month}月${day}日 ${week} ${h}:${m}:${s}`;
+            document.getElementById("showTime").innerText = timeStr;
+        }
+        getNowTime();
+        setInterval(getNowTime, 1000);
+
+        // 背景色切换逻辑
+        const body = document.body;
+        const quickBtns = document.querySelectorAll('.quick-color');
+        const saveKey = "homeBgColor";
+        let saveColor = localStorage.getItem(saveKey);
+        if(saveColor){
+            body.style.backgroundColor = saveColor;
+        }
+        quickBtns.forEach(item=>{
+            item.addEventListener('click',function(){
+                let c = this.dataset.color;
+                body.style.backgroundColor = c;
+                localStorage.setItem(saveKey,c);
+            })
+        })
+
+        // 展示登录用户名
+        function showLoginUsername() {
+            const userNameEl = document.querySelector("#loginUserName");
+            const loginUser = localStorage.getItem("loginUsername");
+            if (loginUser) {
+                userNameEl.innerText = `当前登录：${loginUser}`;
+            } else {
+                userNameEl.innerText = "未登录";
+            }
+        }
+        showLoginUsername();
+
+        // 退出登录
+        document.querySelector("#logoutBtn").addEventListener("click", function() {
+            localStorage.removeItem("loginUsername");
+            showLoginUsername();
+        });
+
+        // ====================== 音乐播放器JS ======================
+        const audio = document.querySelector("#audio");
+        const playBtn = document.querySelector("#playBtn");
+        const progress = document.querySelector("#progress");
+        const currentTimeEl = document.querySelector("#currentTime");
+        const totalTimeEl = document.querySelector("#totalTime");
+        const volumeInput = document.querySelector("#volume");
+        const prevBtn = document.querySelector("#prev");
+        const nextBtn = document.querySelector("#next");
+
+        // 歌曲列表，自行修改音频路径
+        const musicList = [
+            "music/游京dj.mp3",
+            "music/我本愿.mp3",
+            "music/bgm3.mp3"
+        ];
+        let currentIndex = 0;
+        audio.volume = volumeInput.value / 100;
+
+        // 格式化时间 秒→00:00
+        function formatTime(sec){
+            let m = Math.floor(sec / 60);
+            let s = Math.floor(sec % 60);
+            return (m<10?"0"+m:m)+":"+(s<10?"0"+s:s);
+        }
+
+        // 切换歌曲
+        function loadMusic(){
+            audio.src = musicList[currentIndex];
+            audio.load();
+        }
+        loadMusic();
+
+        // 播放暂停
+        playBtn.onclick = function(){
+            if(audio.paused){
+                audio.play();
+                playBtn.innerText = "暂停";
+            }else{
+                audio.pause();
+                playBtn.innerText = "播放";
+            }
+        }
+
+        // 上一曲
+        prevBtn.onclick = function(){
+            currentIndex = currentIndex - 1;
+            if(currentIndex < 0) currentIndex = musicList.length -1;
+            loadMusic();
+            audio.play();
+            playBtn.innerText = "暂停";
+        }
+
+        // 下一曲
+        nextBtn.onclick = function(){
+            currentIndex = currentIndex + 1;
+            if(currentIndex >= musicList.length) currentIndex = 0;
+            loadMusic();
+            audio.play();
+            playBtn.innerText = "暂停";
+        }
+
+        // 音量调节
+        volumeInput.oninput = function(){
+            audio.volume = this.value / 100;
+        }
+
+        // 更新进度条与时间
+        audio.ontimeupdate = function(){
+            let per = (audio.currentTime / audio.duration) * 100;
+            progress.value = per || 0;
+            currentTimeEl.innerText = formatTime(audio.currentTime);
+        }
+
+        // 总时长加载完成
+        audio.onloadedmetadata = function(){
+            totalTimeEl.innerText = formatTime(audio.duration);
+        }
+
+        // 点击进度跳转
+        progress.oninput = function(){
+            let jumpTime = (this.value / 100) * audio.duration;
+            audio.currentTime = jumpTime;
+        }
+
+        // 播放完毕自动下一曲
+        audio.onended = function(){
+            currentIndex++;
+            if(currentIndex >= musicList.length) currentIndex = 0;
+            loadMusic();
+            audio.play();
+        }
+
+        // ====================== Header头部轮播JS ======================
+        const wrap = document.querySelector('.header-inner');
+        const items = document.querySelectorAll('.header-item');
+        const dots = document.querySelectorAll('.dot');
+        const preBtn = document.querySelector('.prev-btn');
+        const nexBtn = document.querySelector('.next-btn');
+        let idx = 0;
+        const total = items.length;
+
+        function render(){
+            wrap.style.transform = `translateX(-${idx * 100}%)`;
+            dots.forEach((d,i)=>{
+                d.classList.toggle('active', i === idx);
+            })
+        }
+        function next(){
+            idx = (idx + 1) % total;
+            render();
+        }
+        function prev(){
+            idx = (idx - 1 + total) % total;
+            render();
+        }
+        // 按钮切换
+        nexBtn.onclick = next;
+        preBtn.onclick = prev;
+        // 圆点点击
+        dots.forEach(d=>{
+            d.onclick = function(){
+                idx = Number(this.dataset.index);
+                render();
+            }
+        })
+        // 自动轮播
+        let timer = setInterval(next,3000);
+        const carouselBox = document.querySelector('.header-carousel');
+        carouselBox.onmouseenter = ()=> clearInterval(timer);
+        carouselBox.onmouseleave = ()=> timer = setInterval(next,3000);
+
+        // 鼠标跟随效果
+		var pic = document.querySelector('#push');
+		document.addEventListener('mousemove', function (e) {
+		  var x = e.pageX;
+		  var y = e.pageY;
+		  pic.style.left = x - -10 + 'px';
+		  pic.style.top = y - -5 + 'px';
+		});
+    </script>
+</body>
+</html>

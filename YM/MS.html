@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邯郸美食</title>
+	<link rel="icon" href="../img/ico.png" type="image/png">
+    <style>
+		/* 自定义字体 */
+		@font-face {
+			font-family: 'CustomFont';
+			src: url(../FONT/AlimamaDaoLiTi.ttf);
+		}
+		
+		/* 全局重置与基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth; /* 平滑滚动 */
+        }
+        
+        body {
+            font-family: "CustomFont", "Microsoft Yahei", Arial, sans-serif;
+            background-color: #f8f5f0;
+            color: #333;
+            line-height: 1.6;
+            background-image: linear-gradient(120deg, #f8f5f0 0%, #faf6f1 100%); /* 渐变背景 */
+        }
+
+        /* 头部样式优化 */
+        header {
+            background-image: url(../img/145790343_p0.jpg);
+			background-size: cover;
+            background-position: center; /* 背景居中 */
+            color: #264653;
+            text-align: center;
+            padding: 60px 20px; /* 增加内边距 */
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); /* 增加阴影 */
+        }
+        
+        /* 头部遮罩层，提升文字可读性 */
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255,255,255,0.7); /* 半透明遮罩 */
+            z-index: 1;
+        }
+        
+        header h1, header p {
+            position: relative;
+            z-index: 2;
+        }
+        
+        header h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            letter-spacing: 2px; /* 字间距 */
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1); /* 文字阴影 */
+        }
+
+        header p {
+            font-size: 18px;
+            color: #457b9d;
+            font-weight: 500;
+        }
+
+        /* 导航栏优化 */
+        nav {
+            background-color: #457b9d;
+            padding: 15px 0;
+            position: sticky; /* 粘性导航 */
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        nav ul {
+            list-style: none;
+            text-align: center;
+        }
+
+        nav li {
+            display: inline-block;
+            margin: 0 20px;
+            position: relative;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 17px;
+            padding: 8px 0;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        /* 导航下划线动画 */
+        nav a::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #f1faee;
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover {
+            color: #f1faee;
+            transform: translateY(-2px); /* 轻微上移 */
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* 主容器 */
+        .A {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+
+        /* 标题样式优化 */
+        .B {
+            text-align: center;
+            font-size: 28px;
+            color: #e63946;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #f1d1d0; /* 柔和边框 */
+            position: relative;
+        }
+        
+        .B::after {
+            content: "";
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: #e63946; /* 强调线 */
+        }
+
+        /* 美食卡片容器 */
+        .C {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center; /* 居中排列 */
+            gap: 30px; /* 增加间距 */
+            margin-bottom: 40px;
+        }
+
+        /* 美食卡片优化 */
+        .D {
+            background-color: white;
+            width: 320px;
+            border-radius: 12px; /* 更大圆角 */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08); /* 更柔和阴影 */
+            overflow: hidden;
+            transition: all 0.4s ease; /* 过渡效果 */
+            position: relative;
+        }
+        
+        /* 卡片悬停效果 */
+        .D:hover {
+            transform: translateY(-8px); /* 上移 */
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12); /* 加深阴影 */
+        }
+        
+        /* 卡片标签（可选） */
+        .D::before {
+            content: "邯郸特色";
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background-color: #e63946;
+            color: white;
+            font-size: 12px;
+            padding: 5px 30px;
+            transform: rotate(45deg);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .D img {
+            width: 100%;
+            height: 220px; /* 增加高度 */
+            object-fit: cover;
+            transition: transform 0.6s ease; /* 慢一点的过渡 */
+        }
+        
+        .D:hover img {
+            transform: scale(1.08); /* 适度缩放 */
+        }
+
+        .D h3 {
+            font-size: 22px;
+            padding: 20px 20px 8px;
+            color: #2b2d42;
+            font-weight: 600;
+        }
+
+        .D p {
+            padding: 10px 20px 25px;
+            font-size: 15px;
+            color: #555;
+            line-height: 1.7;
+        }
+
+        /* 关于邯郸美食模块优化 */
+        .about {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 40px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #457b9d; /* 左侧强调线 */
+        }
+
+        .about p {
+            margin-bottom: 20px;
+            font-size: 17px;
+            line-height: 1.8;
+            color: #444;
+        }
+        
+        /* 最后一段文字强调 */
+        .about p:last-child {
+            font-weight: 500;
+            color: #264653;
+        }
+
+        /* 页脚优化 */
+        footer {
+            background-color: #2b2d42;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 60px;
+            border-top: 5px solid #457b9d; /* 顶部边框 */
+        }
+        
+        footer p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        /* 回到顶部按钮（新增） */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 45px;
+            height: 45px;
+            background-color: #e63946;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .back-to-top.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 响应式优化 */
+        @media (max-width: 768px) {
+            nav li {
+                display: block;
+                margin: 12px 0;
+            }
+            
+            nav a::after {
+                display: none; /* 移动端隐藏下划线 */
+            }
+            
+            header {
+                padding: 40px 20px;
+            }
+            
+            header h1 {
+                font-size: 28px;
+            }
+            
+            .B {
+                font-size: 24px;
+            }
+            
+            .D {
+                width: 100%;
+                max-width: 350px; /* 移动端最大宽度 */
+            }
+            
+            .about {
+                padding: 20px;
+            }
+            
+            .back-to-top {
+                width: 40px;
+                height: 40px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>邯郸美食</h1>
+        <p>品味千年古城的舌尖美味</p>
+    </header>
+    <nav>
+        <ul>
+            <li><a href="../index.html">首页</a></li>
+            <li><a href="#food">特色美食</a></li>
+            <li><a href="../YM/pakg1.html">登录</a></li>
+        </ul>
+    </nav>
+    <div class="A">
+        <h2 class="B" id="food">邯郸特色美食</h2>
+        <div class="C">
+            <div class="D">
+                <img src="../img/OIP-C (5).webp" alt="永年驴肉">
+                <h3>永年驴肉</h3>
+                <p>天上龙肉，地下驴肉。永年驴肉选用当地新鲜驴肉，配以老汤慢炖，肉质鲜嫩，香气浓郁，是邯郸最有名的美食之一。</p>
+            </div>
+            <div class="D">
+                <img src="../img/OSK.jpg" alt="二毛烧鸡">
+                <h3>二毛烧鸡</h3>
+                <p>二毛烧鸡始创于清朝嘉庆年间，选用本地柴鸡，加入十余种香料卤制，鸡皮金黄，肉质酥烂，脱骨不沾，味道鲜美。</p>
+            </div>
+            <div class="D">
+                <img src="../img/a1f300f287c111e6a9a10242ac110002_600w_400h.jpg" alt="南沿村拉面">
+                <h3>南沿村拉面</h3>
+                <p>南沿村拉面纯手工制作，面条筋道爽滑，配上秘制卤汁，撒上香菜和葱花，一口下去，酱香浓郁，是邯郸人最爱的早餐之一。</p>
+            </div>
+            <div class="D">
+                <img src="../img/OIP-C.jpg" alt="魏县大锅菜">
+				<h3>魏县大锅菜</h3>
+                <p>魏县大锅菜食材丰富，五花肉、豆腐、粉条、白菜、丸子等一起炖煮，汤汁浓稠，味道醇厚，是邯郸乡村宴席的必备菜。</p>
+            </div>
+        </div>
+        <h2 class="B" id="about">关于邯郸美食</h2>
+        <div class="about">
+            <p>邯郸是一座有着三千年历史的古城，不仅文化底蕴深厚，美食也独具特色。邯郸美食融合了北方饮食的豪爽与中原饮食的精致，既有大口吃肉的畅快，也有精工细作的讲究。</p>
+            <p>邯郸的美食大多源自民间，承载着当地的历史和文化。无论是百年老字号的烧鸡，还是街头巷尾的拉面，都能让你感受到邯郸人的热情和质朴。</p>
+            <p>来到邯郸，一定要尝尝这些地道的美食，感受这座古城的舌尖魅力！</p>
+        </div>
+    </div>
+    <footer>
+        <p>邯郸美食 &copy; 2025</p>
+    </footer>
+    
+    <!-- 回到顶部按钮 -->
+    <a href="#" class="back-to-top" id="backToTop">↑</a>
+
+    <script>
+        // 回到顶部按钮逻辑
+        const backToTopBtn = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('active');
+            } else {
+                backToTopBtn.classList.remove('active');
+            }
+        });
+        
+        backToTopBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>

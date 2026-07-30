@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0,user-scalable=no">
+	<meta charset="utf-8">
+	<title>邯郸网登录页面</title>
+	<link rel="icon" href="../img/ico.png" type="image/png">
+	<style type="text/css">
+	@font-face {
+		font-family: 'CustomFont';
+		src: url(../FONT/AlimamaDaoLiTi.ttf);
+		font-display: swap;
+	}
+	body{
+		background-image: url(../img/登录页.png);
+		background-repeat: no-repeat;
+		background-size: cover;
+		background-position: center;
+		margin: 0;
+		padding: 0;
+		display: block;
+		height: 100vh;
+	}
+	.mask{
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100vw;
+		height: 100vh;
+		background: rgba(0,0,0,0.35);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		z-index: 999;
+	}
+	.F{
+		font-family: 'CustomFont';
+		color: royalblue;
+		width: 320px;
+		background-color: rgba(200, 200, 200, 0.8);
+		text-align: center;
+		border-radius: 10px;
+		box-sizing: border-box;
+		overflow: hidden;
+	}
+	.drag-header{
+		background: royalblue;
+		color: #fff;
+		padding: 10px;
+		cursor: move;
+		user-select: none;
+		font-size: 16px;
+	}
+	.box-content{
+		padding: 20px;
+	}
+	#eye{
+		position: absolute;
+		top: 60%;
+		right: 5px;
+		transform: translateY(-40%);
+		width: 24px;
+		cursor: pointer;
+	}
+	input{
+		margin: 8px 0;
+		padding: 6px 32px 6px 24px;
+		border: 1px solid #ccc;
+		border-radius: 4px;
+		font-size: 14px;
+		width: 100%;
+		box-sizing: border-box;
+	}
+	.num{
+		background: url(../img/用户.png);
+		background-size: 17px;
+		background-repeat: no-repeat;
+		background-position: 3px center;
+		text-indent: 5px;
+	}
+	.pass{
+		background: url(../img/安全隐私.png);
+		background-size: 17px;
+		background-repeat: no-repeat;
+		background-position: 3px center;
+		text-indent: 5px;
+	}
+	.login-btn{
+		background: royalblue;
+		color: white;
+		border: none;
+		padding: 8px 20px;
+		cursor: pointer;
+		text-indent: 0;
+		width: 100%;
+		border-radius: 4px;
+		font-size: 14px;
+	}
+	input:focus {
+		outline:none;
+		border-color: royalblue;
+	}
+	.message{
+		font-size: 13px;
+		color: #333;
+		margin: 10px 0;
+	}
+	</style>
+</head>
+<body>
+	<div class="mask">
+			<div class="F" id="dragBox">
+				<!-- 拖拽头部 -->
+				<div class="drag-header" id="dragBar">邯郸网登录</div>
+				<div class="box-content">
+					<p>
+						<span>用户名:</span>
+						<input name="username" type="text" class="num" id="username" placeholder="请输入账号">
+					</p>
+					<p style="position:relative;margin:8px 0;">
+						<span>密码：</span>
+						<input name="password" type="password" class="pass" id="pwd" placeholder="请输入密码">
+						<img src="../img/可见.png" id="eye"/>
+					</p>
+					<p class="message">
+						温馨提示：请输入账号和密码登录
+					</p>
+					<p>
+						<button class="login-btn" id="login-btn">登录</button>
+					</p>
+				</div>
+			</div>
+		</div>
+	<script>
+		var username = document.getElementById('username')
+		var eye = document.getElementById('eye')
+		var pwdInput = document.getElementById('pwd')
+		var message = document.querySelector('.message');
+		var loginbtn = document.getElementById('login-btn')
+		var flag = 0;
+		eye.onclick = function () {
+		  if (flag == 0) {
+		    pwdInput.type = 'text';
+		    eye.src = "../img/不可见.png";
+		    flag = 1;
+		  } else {
+		    pwdInput.type = 'password';
+		    eye.src = "../img/可见.png";
+		    flag = 0;
+		  }
+		};
+		<!-- 替换 pakg1.html 中 doLogin 函数的内容 -->
+		function doLogin() {
+		    var user = username.value.trim();
+		    var pwdVal = pwdInput.value.trim();
+		    if (!user) {
+		        message.innerText = '提示：请输入账号';
+		        message.style.color = 'red';
+		        username.focus();
+		        return;
+		    }
+		    if (!pwdVal) {
+		        message.innerText = '提示：请输入密码';
+		        message.style.color = 'red';
+		        pwdInput.focus();
+		        return;
+		    }
+		    // 新增：存储用户名到本地缓存
+		    localStorage.setItem("loginUsername", user);
+		    message.innerText = '登录成功，正在跳转...';
+		    message.style.color = 'green';
+		    setTimeout(()=>{
+		        location.href="../index.html"
+		    },600)
+		}
+
+		pwdInput.addEventListener('keydown', function(e) {
+		    if (e.key === 'Enter') {
+		        doLogin();
+		    }
+		});
+		
+		loginbtn.addEventListener('click',doLogin)
+		const dragBox = document.getElementById('dragBox');
+		const dragBar = document.getElementById('dragBar');
+		let dragState = false;
+		let offsetX, offsetY;
+		dragBar.onmousedown = function(e){
+			dragState = true;
+			dragBox.style.position = 'absolute';
+			dragBox.style.left = dragBox.offsetLeft + 'px';
+			dragBox.style.top = dragBox.offsetTop + 'px';
+			offsetX = e.clientX - dragBox.offsetLeft;
+			offsetY = e.clientY - dragBox.offsetTop;
+			e.preventDefault();
+		}
+		document.onmousemove = function(e){
+			if(!dragState) return;
+			let x = e.clientX - offsetX;
+			let y = e.clientY - offsetY;
+			dragBox.style.left = x + 'px';
+			dragBox.style.top = y + 'px';
+		}
+		document.onmouseup = function(){
+			dragState = false;
+		}
+	</script>
+</body>
+</html>
